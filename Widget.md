@@ -63,3 +63,6 @@ private_key (propocionada desde la web administrativa) y su token (enviado por e
  })
 ```
  
+### En el dashboard de Maximo
+Pueden visualizar en la seccion "REPORTES Y FINANZAS / mis ventas" , las ventas realizadas por este medio de pago .
+
