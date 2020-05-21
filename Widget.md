@@ -1,14 +1,14 @@
 # Widget
 
 El widget de Maximo Guest (en adelante Widget) es la manera de pagar con tarjeta  y este puede ser incrustado en cualquier sitio Web.
-* DEV=http://maximo-api.herokuapp.com/api/v1
+* API_DEV=http://maximo-api.herokuapp.com/api/v1
 
 ## ¿Cómo incrustar el Widget de Maximo?
 
 ### El script
 
 Lo primero que debes hacer es agregar el elemento `<form>` tag con el identificador `maximo-widget` de tu sitio web. Y luego el `script` del widget de Maximo antes de culminar el `</body>`.
-* DEV=https://maximo-web.herokuapp.com/login
+* WEB_DEV=https://maximo-web.herokuapp.com/login
 
 **Ejemplo:**
 
