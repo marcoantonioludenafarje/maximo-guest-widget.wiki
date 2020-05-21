@@ -8,7 +8,6 @@ El widget de Maximo Guest (en adelante Widget) es la manera de pagar con tarjeta
 ### El script
 
 Lo primero que debes hacer es agregar el elemento `<form>` tag con el identificador `maximo-widget` de tu sitio web. Y luego el `script` del widget de Maximo antes de culminar el `</body>`.
-* WEB_DEV=https://maximo-web.herokuapp.com/login
 
 **Ejemplo:**
 
@@ -22,7 +21,8 @@ Lo primero que debes hacer es agregar el elemento `<form>` tag con el identifica
 
 ### Los atributos del widget
 
-* La llave pública para permitir el acceso a su widget es necesario que la obtenga desde su dashboard administrativo.Es requerido.
+* La llave pública para permitir el acceso a su widget es necesario que la obtenga desde su dashboard administrativo.Es requerido.* WEB_DEV=https://maximo-web.herokuapp.com/login
+
 
 * La moneda por el momento permitida a nivel de esta versión del widget son : ["PEN"]. Es requerido
 
