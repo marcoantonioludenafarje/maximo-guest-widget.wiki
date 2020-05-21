@@ -20,8 +20,6 @@ Lo primero que debes hacer es agregar el elemento `<form>` tag con el identifica
 ### Los atributos del widget
 
 * La llave pública para permitir el acceso a su widget es necesario que la obtenga desde su dashboard administrativo.Es requerido.
-DEV:
-PROD:
 
 * La moneda por el momento permitida a nivel de esta versión del widget son : ["PEN"]. Es requerido
 
@@ -53,7 +51,6 @@ Si desea desabilitar este comportamiento.Entonces, puede utilizar la opcion del 
 
 En el controller de su backend, debe de consumir nuestro servicio , usando de input su
 private_key (propocionada desde la web administrativa) y su token (enviado por el widget desde el formulario).
-DEV:
 
 ```javascript
  let private_key = 'my_private_key'
