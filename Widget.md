@@ -14,7 +14,7 @@ Lo primero que debes hacer es agregar el elemento `<form>` tag con el identifica
 
 ```html
 <body>
-    <form id="maximo-widget" action="/guest/payment" method="post" publicKey="public_key" amount=15.32 currency="PEN" useCallbak = 'S'>
+    <form id="maximo-widget" action="/guest/payment" method="post" publicKey="public_key" amount=15.32 currency="PEN">
     </form>
     <script src="https://maximo-widget.s3.amazonaws.com/widget.js"></script>
 </body>
