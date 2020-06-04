@@ -1,15 +1,31 @@
-# Widget
+# Documentación de Maximo Pay
 
-El widget de Maximo Guest (en adelante Widget) es la manera de pagar con tarjeta  y este puede ser incrustado en cualquier sitio Web.
-* API_DEV=http://maximo-api.herokuapp.com/api/v1
+Web administrativa
+ *  desarrollo: [https://maximo-web.herokuapp.com/login](https://maximo-web.herokuapp.com/login)
 
-## ¿Cómo incrustar el Widget de Maximo?
+Api de Maximo Guest:
+ * desarrollo: [http://maximo-api.herokuapp.com/api/v1](http://maximo-api.herokuapp.com/api/v1)
 
-### El script
+## Configuración previa
 
-Lo primero que debes hacer es agregar el elemento `<form>` tag con el identificador `maximo-widget` de tu sitio web. Y luego el `script` del widget de Maximo antes de culminar el `</body>`.
+Se debe crear un punto de venta tipo web.
 
-**Ejemplo:**
+![Creación de punto de venta web](https://res.cloudinary.com/ryuunofire/image/upload/v1590515608/maximo-pay/Screenshot_2020-05-26_M%C3%A1ximo_3.png)
+
+En mi Perfil , en la sección puntos de ventas .Podra visualizar 
+
+![Listador de puntos de ventas](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/comercio_seccion_punto_de_ventas.PNG)
+
+Al hacer click en los tres puntos del punto de venta web .Podrá generar la
+llave pública y privada , que será luego utilizada para exponer el formulario(frontend) y realizar efectivamente la transacción(backend).
+
+![Generación de llaves públicas y privadas](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/llaves_publicas_generadas.PNG)
+
+
+## Implementación
+
+### Widget
+Se debe de agregar en el html, el  elemento <form> con el identificador maximo-widget de tu sitio web. Y posteriormente  script del widget de Maximo antes de cerrar el elemento </body>.
 
 ```html
 <body>
@@ -19,30 +35,26 @@ Lo primero que debes hacer es agregar el elemento `<form>` tag con el identifica
 </body>
 ```
 
-### Los atributos del widget
+![Boton Máximo Pay](https://res.cloudinary.com/ryuunofire/image/upload/v1590516260/maximo-pay/Screenshot_2020-05-26_M%C3%A1ximo_4.png)
 
-* La llave pública para permitir el acceso a su widget es necesario que la obtenga desde su dashboard administrativo.Es requerido.* WEB_DEV=https://maximo-web.herokuapp.com/login
+Los atributos del form utilizaremos son los siguientes:
 
+Enviando los siguientes parametros por la url:
+  * id: Debe de ser "maximo-widget" (requerido).
+  * action: La ruta a la cual hara el post request.Si utiliza callback puede tener este campo vacío.(requerido).
+  * method: Único valor permitido es POST(requerido).
+  * publickey: Llave pública generada desde el dashboard para la sucursal (requerido).
+  * amount: Monto a cobrar por la pasarela (requerido).
+  * currency: Moneda a cobrar el monto. Único valor permitido 'PEN'(requerido).
 
-* La moneda por el momento permitida a nivel de esta versión del widget son : ["PEN"]. Es requerido
-
-* El metodo solo soporta value  `post`.Es requerido.
-
-### Ejecutar el Widget
-
-Como paso final es necesario ejecutar el Widget para que este pueda funcionar con el `token` proporcionado, como se muestra en el siguiente ejemplo.
-
-**Ejemplo:**
+Para activar nuestro widget debe de ejecutarse el siguiente script.Se realizara el request post a la ruta definida en el action enviandose el token de la tarjeta.
 
 ```html
 <script>
   window.Maximo.run();
 </script>
 ```
-Si el proyecto es un MVC,  el formulario actuará con el comportamiento regular .Y un redireccionamiento con el `POST` sobre la ruta del `action` donde se este ejecutando el widget.
-Si desea desabilitar este comportamiento.Entonces, puede utilizar la opcion del callback. Proximamente disponible en el v2.
-
-**Ejemplo:**
+Si desea habilitar los callbacks para un mejor control. Se puede realizar de la siguiente forma . Si se finaliza la tokenización de los datos de la tarjeta de forma correcta , se dara de output el token .Tener en cuenta que esta forma deshabilita el request post del formulario .
 
 ```html
 <script>
@@ -50,10 +62,11 @@ Si desea desabilitar este comportamiento.Entonces, puede utilizar la opcion del 
 </script>
 ```
 
-### En el controlador (servidor)
-
+### Controlador (SERVIDORES)
 En el controller de su backend, debe de consumir nuestro servicio , usando de input su
-private_key (propocionada desde la web administrativa) y su token (enviado por el widget desde el formulario).
+private_key (propocionada desde la web administrativa) y su token (generado por el widget desde el formulario).
+
+API_DEV=http://maximo-api.herokuapp.com/api/v1
 
 ```javascript
  let private_key = 'my_private_key'
@@ -62,7 +75,24 @@ private_key (propocionada desde la web administrativa) y su token (enviado por e
             "guest_payment_token": token
  })
 ```
- 
-### En el dashboard de Maximo
-Pueden visualizar en la seccion "REPORTES Y FINANZAS / mis ventas" , las ventas realizadas por este medio de pago .
+
+
+## Demo
+
+Puede realizar transacciones en nuestra haciendo click en REALIZAR PAGO [demo](https://maximo-web.herokuapp.com/login)
+
+![Maximo Pay Login](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/pasarela.PNG)
+
+Puede utilizar la siguiente tarjeta para realizar transacciones correctas .
+
+
+
+Puede visualizar las transacciones realizadas ingresando a nuestro administrador  [https://maximo-web.herokuapp.com/login](https://maximo-web.herokuapp.com/login). Utilizando las siguientes credenciales
+
+email: williansd555@gmail.com
+
+pssw: maximo2019
+
+
+![Dashboard Reporte](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/ventas_reporte.PNG)
 
