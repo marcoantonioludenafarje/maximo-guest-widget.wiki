@@ -1,4 +1,4 @@
-# Documentación de Maximo Pay
+# Documentación de Maximo Guest
 
 Web administrativa
  *  desarrollo: [https://maximo-web.herokuapp.com/login](https://maximo-web.herokuapp.com/login)
