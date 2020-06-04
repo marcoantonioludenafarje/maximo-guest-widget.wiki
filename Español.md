@@ -3,8 +3,8 @@
 Web administrativa
  *  desarrollo: [https://maximo-web.herokuapp.com/login](https://maximo-web.herokuapp.com/login)
 
-Api de Maximo Pay:
- * desarrollo: [https://maximo-oauth.herokuapp.com/](https://maximo-oauth.herokuapp.com/)
+Api de Maximo Guest:
+ * desarrollo: [http://maximo-api.herokuapp.com/api/v1](http://maximo-api.herokuapp.com/api/v1)
 
 ## Configuración previa
 
@@ -12,228 +12,87 @@ Se debe crear un punto de venta tipo web.
 
 ![Creación de punto de venta web](https://res.cloudinary.com/ryuunofire/image/upload/v1590515608/maximo-pay/Screenshot_2020-05-26_M%C3%A1ximo_3.png)
 
-Al crear el punto de venta tipo web se generar un código de referencia. Este código se usara para identificar al punto de venta en Maximo Pay.
+En mi Perfil , en la sección puntos de ventas .Podra visualizar 
 
-![Codigo de referencia](https://res.cloudinary.com/ryuunofire/image/upload/v1590515425/maximo-pay/Screenshot_2020-05-26_M%C3%A1ximo_1.png)
+![Listador de puntos de ventas](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/comercio_seccion_punto_de_ventas.PNG)
 
-Debe añadir las uris de redireccionamiento validos para su sistema, en desarrollo permite http y localhost, en producción solo puede ser https y dominios validos, estas uris deben ser las que se enviaran posteriormente en la implementación, de no añadirlas estas uris seran rechazadas.
+Al hacer click en los tres puntos del punto de venta web .Podrá generar la
+llave pública y privada , que será luego utilizada para exponer el formulario(frontend) y realizar efectivamente la transacción(backend).
 
-![uris de redireccionamiento](https://res.cloudinary.com/ryuunofire/image/upload/v1591029725/maximo-pay/Screenshot_2020-06-01_M%C3%A1ximo.png)
+![Generación de llaves públicas y privadas](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/llaves_publicas_generadas.PNG)
+
 
 ## Implementación
 
-### Autorización
+### Widget
+Se debe de agregar en el html, el  elemento <form> con el identificador maximo-widget de tu sitio web. Y posteriormente  script del widget de Maximo antes de cerrar el elemento <body>.
 
-Se debe añadir el boton de Maximo Pay.
+```html
+<body>
+    <form id="maximo-widget" action="/guest/payment" method="post" publicKey="public_key" amount=15.32 currency="PEN">
+    </form>
+    <script src="https://maximo-widget.s3.amazonaws.com/widget.js"></script>
+</body>
+```
 
 ![Boton Máximo Pay](https://res.cloudinary.com/ryuunofire/image/upload/v1590516260/maximo-pay/Screenshot_2020-05-26_M%C3%A1ximo_4.png)
 
-Este botón debe redirigir a:
-  * Desarrollo: https://maximo-oauth.herokuapp.com/authorize
+Los atributos del form utilizaremos son los siguientes:
 
 Enviando los siguientes parametros por la url:
-  * response_type: Debe ser code (requerido).
-  * client_id: El codigo identificador del punto de venta(requerido).
-  * redirect_uri: La uri de redirección a donde se enviara el código de acceso (requerido) (Previamente debe ser añadida en la configuración como uri de redireccionamiento válido).
-  * scope: La información del usuario que se le podra solicitar, debe estar separado por ";" (opcional).
-  * state: un codigo random que se utilizara para mantener el estado entre el request y el callback, se le debe devolver el mismo estado en el callback.
+  * id: Debe de ser "maximo-widget" (requerido).
+  * action: La ruta a la cual hara el post request.Si utiliza callback puede tener este campo vacío.(requerido).
+  * method: Único valor permitido es POST(requerido).
+  * publickey: Llave pública generada desde el dashboard para la sucursal (requerido).
+  * amount: Monto a cobrar por la pasarela (requerido).
+  * currency: Moneda a cobrar el monto. Único valor permitido 'PEN'(requerido).
 
-Codigos de scope
+Para activar nuestro widget debe de ejecutarse el siguiente script.Se realizara el request post a la ruta definida en el action enviandose el token de la tarjeta.
 
-* user.profile: Acceso al perfil del usuario.
-* user.maxicredits: Acceso a los maxicreditos del usuario.
-* user.cards: Acceso a las tarjetas del usuario.
+```html
+<script>
+  window.Maximo.run();
+</script>
+```
+Si desea habilitar los callbacks para un mejor control. Se puede realizar de la siguiente forma . Si se finaliza la tokenización de los datos de la tarjeta de forma correcta , se dara de output el token .Tener en cuenta que esta forma deshabilita el request post del formulario .
 
-Ejemplo:
+```html
+<script>
+    window.Maximo.run({callbackMethod:(ev)=>{console.log(ev)}})
+</script>
+```
 
-https://maximo-oauth.herokuapp.com/authorize?response_type=code&client_id=e43ecfqof6GpgTptoXqyTDVN0hVpleon&redirect_uri=https://maximo-web.herokuapp.com/maximo_pay/auth/maximo/callback&scope=user.profile;user.maxicredits&state=xyz
+### Controlador (SERVIDORES)
+En el controller de su backend, debe de consumir nuestro servicio , usando de input su
+private_key (propocionada desde la web administrativa) y su token (generado por el widget desde el formulario).
 
-Al hacer click a Maximo Pay se le enviara al usuario a la pagina de login, donde ingresara sus datos de Máximo.
+API_DEV=http://maximo-api.herokuapp.com/api/v1
 
-![Maximo Pay Login](https://res.cloudinary.com/ryuunofire/image/upload/v1590518536/maximo-pay/Screenshot_2020-05-26_M%C3%A1ximo_5.png)
+```javascript
+ let private_key = 'my_private_key'
+ let respuesta = await axios.post(`${process.env.API_URL}/guest-payment/generate-payment`, {
+            "private_key": private_key,
+            "guest_payment_token": token
+ })
+```
 
-Cuando el usuario haya iniciado sesión con Máximo se le redirigira al uri de redirección enviado adicionando los parametros de codigo (code) y el estado enviado (state)
-
-Ejemplo:
-
-https://maximo-web.herokuapp.com/maximo_pay/auth/maximo/callback?code=asdjafhakbcjankjsdnas&state=xyz
-
-En caso de error se le enviara el error al callback
-
-Ejemplo:
-
-https://maximo-web.herokuapp.com/maximo_pay/auth/maximo/callback?error=access_denied&error_description=Solicitud%20Invalida&state=xyz
-
-Códigos de error
-
-* invalid_request: La petición esta enviando parametros invalidos o faltan algunos parametros.
-* unauthorized_client: No tiene acceso a Maximo Pay
-* access_denied: Se le deniega el acceso.
-* unsupported_response_type: El response_type enviado no es soportado por el servidor.
-* invalid_scope: El scope enviado no cumple con el formato requerido.
-* server_error: Error en el servidor
-* temporarily_unavailable: Temporalmente no esta funcionando el servicio.
-
-Usando el código enviado al uri de redirección se debe solicitar el token de acceso usando el metodo POST y application/x-www-form-urlencoded a 
-  * Desarrollo: https://maximo-oauth.herokuapp.com/tokens
-
-y enviando por el Body los siguientes parametros
-  * grant_type: Debe ser authorization_code
-  * code: El código enviado al callback
-  * redirect_uri: Debe ser el mismo redirect_uri enviado para autorizar al usuario.
-
-Esto debe devolver un json similiar al siguiente
-
-`
-     {
-       "access_token":"2YotnFZFEjr1zCsicMWpAA",
-       "token_type":"JWT",
-       "expires_in":3600,
-       "refresh_token":"tGzv3JOkF0XG5Qx2TlKWIA"
-     }
-`
-
-### Uso de los datos del cliente
-
-Usando el token de acceso (access_token) devuelto en el paso anterior se puede solicitar la información al API REST de Maximo Pay
-
-Para solicitar la información del perfil del usuario debe hacer una solicitud HTTP a
-  * Desarrollo: https://maximo-oauth.herokuapp.com/users/profile
-
-Se debe enviar el token de acceso del cliente por la cabecera en formato Bearer
-
-Header Authorization: Bearer access_token
-
-Get https://https://maximo-oauth.herokuapp.com/users/profile
-
-Response:
-
-`
-{
-  "email":"cdvillagomez27@gmail.com",
-  "fullName":"Carlos Villagomez",
-  "cellphone":"+51991783666",
-  "documentType":"DNI",
-  "documentCode":"73799657",
-  "gender":"M",
-  "department":"Lima",
-  "province":"Lima",
-  "district":"Chorrillos"
-}
-`
-
-Para solicitar la información de los maxicreditos del usuario debe hacer una solicitud HTTP a
-  * Desarrollo: https://maximo-oauth.herokuapp.com/users/maxicredits
-
-Se debe enviar el token de acceso del cliente por la cabecera en formato Bearer
-
-Header Authorization: Bearer access_token
-
-Get https://https://maximo-oauth.herokuapp.com/users/maxicredits
-
-Response:
-
-`
-[
-  {
-    "type":1,
-    "amount":43,
-    "name":"MAXIPAY"
-  },
-  {
-    "type":2,
-    "amount":0,
-    "name":"MAXICASHBACK"
-  }
-]
-`
-
-Para solicitar la información de las tarjetas del usuario debe hacer una solicitud HTTP a
-  * Desarrollo: https://maximo-oauth.herokuapp.com/users/maxicredits
-
-Se debe enviar el token de acceso del cliente por la cabecera en formato Bearer
-
-Header Authorization: Bearer access_token
-
-Get https://https://maximo-oauth.herokuapp.com/users/cards
-
-Response:
-
-`
-[
-  {
-    "alias":"prueba",
-    "color":"c2",
-    "isFavorite":false,
-    "brand":"VISA"
-  },
-  {
-    "alias":"Prueba",
-    "color":"c2",
-    "isFavorite":false,
-    "brand":"MASTERCARD"
-  }
-]
-`
-
-Con todos los datos solicitados se debe generar una vista como la siguiente.
-
-![Vista pago Maximo Pay](https://res.cloudinary.com/ryuunofire/image/upload/v1590520742/maximo-pay/Screenshot_2020-05-26_M%C3%A1ximo_6.png)
-
-Para realizar el pago se debe enviar una solicitud HTTP a
-  * Desarrollo: https://maximo-oauth.herokuapp.com/users/maxicredits
-
-Se debe enviar el token de acceso del cliente por la cabecera en formato Bearer
-
-Header Authorization: Bearer access_token
-
-POST https://https://maximo-oauth.herokuapp.com/users/charges
-
-Body:
-`
-{
-  "amount": Monto de la transacción,
-  "currency": Moneda de la transacción (Actualmente solo puede ser PEN),
-  "card": Alias de la tarjeta (Solo se debe enviar si es un pago con tarjeta)
-  "maxicredit_type": Tipo de maxicredito (Solo se debe enviar si es un pago con algun maxicredito (MaxiPay y Maxicashback))
-}
-`
-
-Response:
-
-`
-{
-  "message":"Pago exitoso.",
-  "transaction":{
-    "transaction_id":"000096",
-    "amount":45,
-    "cashback_percentage":0,
-    "cashback_amount":0,
-    "netAmount": 42.98,
-    "createdAt": "2020-05-26T19:22:01.357Z",
-    "commission_percentage":3.8,
-    "commission_amount":2.02
-  }
-}
-`
-
-Api Error Response
-
-En el caso de un error el api devolvera el status code del error y un mensaje
-
-`
-{
-  "message": El motivo del error,
-  "statusCode": El codigo HTTP del error,
-}
-`
 
 ## Demo
 
-Para una demostración del funcionamiento puede ingresar a [https://maximo-web.herokuapp.com/maximo_pay](https://maximo-web.herokuapp.com/maximo_pay)
+Puede realizar transacciones en nuestra haciendo click en REALIZAR PAGO [demo](https://maximo-web.herokuapp.com/login)
 
-Cuenta de prueba
+![Maximo Pay Login](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/pasarela.PNG)
 
-email: cdvillagomez27@gmail.com
+Puede utilizar la siguiente tarjeta para realizar transacciones correctas .
 
-pssw: 123123
+
+
+Puede visualizar las transacciones realizadas ingresando a nuestro administrador  [https://maximo-web.herokuapp.com/login](https://maximo-web.herokuapp.com/login). Utilizando las siguientes credenciales
+
+email: williansd555@gmail.com
+
+pssw: maximo2019
+
+
+![Dashboard Reporte](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/ventas_reporte.PNG)
+
