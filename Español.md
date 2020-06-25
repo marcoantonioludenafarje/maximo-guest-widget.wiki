@@ -79,13 +79,15 @@ API_DEV=http://maximo-api.herokuapp.com/api/v1
 
 ## Demo
 
-Puede realizar transacciones en nuestra haciendo click en REALIZAR PAGO [demo](https://maximo-web.herokuapp.com/login)
+Puede realizar transacciones en nuestra haciendo click en REALIZAR PAGO [demo](https://maximo-web.herokuapp.com/guest/payment)
 
 ![Maximo Pay Login](https://maximo-resources-public.s3.amazonaws.com/maximo-widget-documentation/pasarela.PNG)
 
 Puede utilizar la siguiente tarjeta para realizar transacciones correctas .
 
-
+Nº de tarjeta : 5451 9515 7492 5480 
+Fecha de vencimiento : 12/22
+CVC: 123
 
 Puede visualizar las transacciones realizadas ingresando a nuestro administrador  [https://maximo-web.herokuapp.com/login](https://maximo-web.herokuapp.com/login). Utilizando las siguientes credenciales
 
